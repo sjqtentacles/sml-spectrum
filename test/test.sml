@@ -37,5 +37,35 @@ struct
     val () = check "velocity from z>0 is positive" (v > 0.0)
     val () = check "velocity from z < c" (v < Spectrum.c)
 
+    val () = section "hydrogen, not infinite nuclear mass"
+    val () = close "rH = rInf / (1 + m_e/m_p)"
+               (Spectrum.rInf / (1.0 + 1.0 / 1836.15267), Spectrum.rH, 0.01)
+    val () = close "H-alpha 656.470nm in vacuum" (656.470e~9, hAlpha, 1.0e~12)
+    val () = close "Lyman alpha 121.568nm in vacuum" (121.568e~9, lymanAlpha, 1.0e~12)
+
+    val () = section "arguments out of range"
+    fun raisesDomain name f =
+      check name ((ignore (f ()); false) handle Domain => true | _ => false)
+    fun ryd (n1, n2) () = Spectrum.rydberg {n1=n1, n2=n2}
+    val () = raisesDomain "rydberg n1 > n2" (ryd (3, 2))
+    val () = raisesDomain "rydberg n1 = n2" (ryd (2, 2))
+    val () = raisesDomain "rydberg n1 = 0" (ryd (0, 1))
+    val () = raisesDomain "rydberg n1 < 0" (ryd (~1, 2))
+    fun dop beta () = Spectrum.dopplerRelativistic {restM=500.0e~9, beta=beta}
+    val () = raisesDomain "Rel Doppler beta=1.5" (dop 1.5)
+    val () = raisesDomain "Rel Doppler beta=1" (dop 1.0)
+    val () = raisesDomain "Rel Doppler beta=-1" (dop ~1.0)
+    val () = raisesDomain "Rel Doppler beta=-1.5" (dop ~1.5)
+    (* sqrt (1.6 / 0.4) = 2 *)
+    val () = close "Rel Doppler beta=0.6" (1000.0e~9, dop 0.6 (), 1e~18)
+    val () = close "Rel Doppler beta=-0.6" (250.0e~9, dop ~0.6 (), 1e~18)
+
+    val () = section "large redshift"
+    val () = closeRel "velocity from z=1e160 is c" (Spectrum.c, Spectrum.velocityFromZ 1e160, 1e~12)
+    val () = closeRel "velocity from z=2e9 is c" (Spectrum.c, Spectrum.velocityFromZ 2.0e9, 1e~12)
+    val () = closeRel "velocity from z=5e8 is c" (Spectrum.c, Spectrum.velocityFromZ 5.0e8, 1e~12)
+    (* (1.1^2 - 1) / (1.1^2 + 1) = 0.21 / 2.21 *)
+    val () = closeRel "velocity from z=0.1" (Spectrum.c * 0.21 / 2.21, v, 1e~12)
+
   in Harness.run () end
 end
