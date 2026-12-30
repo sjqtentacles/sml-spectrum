@@ -13,6 +13,7 @@ sig
   val h        : real   (* Planck constant: 6.62607015e-34 J·s *)
   val eVJoule  : real   (* 1 eV in Joules: 1.602176634e-19 *)
   val rInf     : real   (* Rydberg constant: 1.0973731568e7 /m *)
+  val rH       : real   (* the same for hydrogen (finite nuclear mass): 1.0967758340e7 /m *)
 
   val wavelengthToFreq : real -> real        (* m -> Hz *)
   val freqToWavelength : real -> real        (* Hz -> m *)
@@ -35,7 +36,7 @@ end
 ```sml
 (* Wavelength of H-alpha (Balmer series, n=3->n=2) *)
 val hAlpha = Spectrum.rydberg {n1=2, n2=3}
-(* ~656.3 nm *)
+(* ~656.47 nm in vacuum (656.3 nm in air) *)
 
 (* Photon energy of 500 nm green light *)
 val eV = Spectrum.photonEnergyEv 500.0e~9
@@ -76,15 +77,17 @@ Cosmological redshift, observed 658.0 nm vs rest 656.3 nm:
   recession vel    = 775.5403 km/s
 
 Hydrogen Rydberg series, n=3 -> n=2 (H-alpha check):
-  wavelength       = 656.1123 nm
+  wavelength       = 656.4696 nm
 ```
 
 ## Scope and limitations
 
 - Covers single-photon optics, Doppler shifts, Rydberg formula, and cosmological redshift.
 - Does not model spectral line broadening, absorption coefficients, or radiative transfer.
-- The Rydberg formula applies to hydrogen-like atoms only.
-- Relativistic Doppler assumes radial motion; no transverse term.
+- `rydberg` gives vacuum wavelengths of hydrogen only (it uses `rH`), and raises
+  `Domain` unless `1 <= n1 < n2`.
+- Relativistic Doppler assumes radial motion; no transverse term. It raises
+  `Domain` unless `-1 < beta < 1`.
 
 ## Build and test
 
